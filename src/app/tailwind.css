@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/*
+ * Jetons de design du projet.
+ *
+ * Tout est declare ici via `@theme` : Tailwind v4 en derive automatiquement
+ * les classes utilitaires (`bg-table-800`, `text-ink-dim`, `font-display`...).
+ * Aucune autre feuille de style n'est chargee par l'application.
+ */
+@theme {
+  /*
+   * Piles systeme : aucun telechargement de police, donc un build qui
+   * fonctionne hors-ligne, en CI, et sans requete vers un tiers.
+   * Voir le README pour passer a une police auto-hebergee.
+   */
+  --font-display: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display",
+    "Segoe UI", system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+
+  /* Le plateau est deja tres colore : tout ce qui l'entoure reste sombre et sobre. */
+  --color-table-900: #0d1117;
+  --color-table-800: #141924;
+  --color-table-700: #1b2130;
+  --color-table-600: #242c3e;
+  --color-table-500: #313b52;
+
+  --color-ink: #f1f4f9;
+  --color-ink-dim: #98a2b8;
+  --color-ink-faint: #626d85;
+
+  /* Le plateau lui-meme : un carton clair, legerement chaud. */
+  --color-paper: #f7f4ed;
+  --color-paper-dim: #ebe6da;
+  --color-paper-line: #d6cfc0;
+
+  /* Les quatre couleurs de jeu, en trois intensites chacune. */
+  --color-ludo-red: #d94a44;
+  --color-ludo-red-soft: #f4d3d1;
+  --color-ludo-red-deep: #8a2622;
+
+  --color-ludo-green: #4d9b3f;
+  --color-ludo-green-soft: #d8ead2;
+  --color-ludo-green-deep: #2a5c20;
+
+  --color-ludo-yellow: #e0a326;
+  --color-ludo-yellow-soft: #f8e8c4;
+  --color-ludo-yellow-deep: #8a5d09;
+
+  --color-ludo-blue: #3a7fc9;
+  --color-ludo-blue-soft: #d3e2f4;
+  --color-ludo-blue-deep: #1c4a7d;
+
+  --radius-board: 14px;
+}
+
+/*
+ * Animations. Chacune est desactivee si le systeme demande une reduction des
+ * mouvements : c'est une exigence d'accessibilite, pas une option.
+ */
+@keyframes ludo-tumble {
+  0% { transform: rotate(0deg) scale(1); }
+  30% { transform: rotate(-18deg) scale(1.12); }
+  60% { transform: rotate(14deg) scale(1.08); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes ludo-beacon {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.22); }
+}
+
+@keyframes ludo-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ludo-tumble {
+  animation: ludo-tumble 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ludo-beacon {
+  animation: ludo-beacon 1.3s ease-in-out infinite;
+}
+
+.ludo-rise {
+  animation: ludo-rise 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ludo-tumble,
+  .ludo-beacon,
+  .ludo-rise {
+    animation: none;
+  }
+
+  .ludo-pawn {
+    transition: none !important;
+  }
+}
+
+/* Le deplacement d'un pion est un simple glissement de sa position absolue. */
+.ludo-pawn {
+  transition:
+    left var(--ludo-step, 160ms) linear,
+    top var(--ludo-step, 160ms) linear;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
