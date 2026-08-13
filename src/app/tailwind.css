@@ -19,91 +19,174 @@
     Arial, sans-serif;
 
   /* Le plateau est deja tres colore : tout ce qui l'entoure reste sombre et sobre. */
-  --color-table-900: #0d1117;
-  --color-table-800: #141924;
-  --color-table-700: #1b2130;
-  --color-table-600: #242c3e;
-  --color-table-500: #313b52;
+  --color-table-950: #080b11;
+  --color-table-900: #0e121b;
+  --color-table-800: #151b26;
+  --color-table-700: #1d2432;
+  --color-table-600: #283041;
+  --color-table-500: #3a4459;
 
-  --color-ink: #f1f4f9;
-  --color-ink-dim: #98a2b8;
-  --color-ink-faint: #626d85;
+  --color-ink: #f3f6fb;
+  --color-ink-dim: #a4aec3;
+  --color-ink-faint: #6b7488;
 
   /* Le plateau lui-meme : un carton clair, legerement chaud. */
-  --color-paper: #f7f4ed;
-  --color-paper-dim: #ebe6da;
-  --color-paper-line: #d6cfc0;
+  --color-paper: #f8f5ee;
+  --color-paper-dim: #ece7db;
+  --color-paper-line: #cdc5b3;
 
   /* Les quatre couleurs de jeu, en trois intensites chacune. */
-  --color-ludo-red: #d94a44;
-  --color-ludo-red-soft: #f4d3d1;
-  --color-ludo-red-deep: #8a2622;
+  --color-ludo-red: #d4423d;
+  --color-ludo-red-soft: #f6d8d6;
+  --color-ludo-red-deep: #7e211e;
 
-  --color-ludo-green: #4d9b3f;
-  --color-ludo-green-soft: #d8ead2;
-  --color-ludo-green-deep: #2a5c20;
+  --color-ludo-green: #47933a;
+  --color-ludo-green-soft: #dbebd5;
+  --color-ludo-green-deep: #24541b;
 
-  --color-ludo-yellow: #e0a326;
-  --color-ludo-yellow-soft: #f8e8c4;
-  --color-ludo-yellow-deep: #8a5d09;
+  --color-ludo-yellow: #dd9c1e;
+  --color-ludo-yellow-soft: #f9e9c6;
+  --color-ludo-yellow-deep: #7d5406;
 
-  --color-ludo-blue: #3a7fc9;
-  --color-ludo-blue-soft: #d3e2f4;
-  --color-ludo-blue-deep: #1c4a7d;
+  --color-ludo-blue: #3579c4;
+  --color-ludo-blue-soft: #d6e4f5;
+  --color-ludo-blue-deep: #17406f;
 
-  --radius-board: 14px;
+  --radius-board: 16px;
 }
 
 /*
- * Animations. Chacune est desactivee si le systeme demande une reduction des
- * mouvements : c'est une exigence d'accessibilite, pas une option.
+ * Le bond d'un pion.
+ *
+ * Le deplacement horizontal est porte par la transition sur `left`/`top` ;
+ * ce keyframe ne s'occupe QUE de la hauteur et de l'ecrasement. Les deux
+ * partagent la meme duree `--ludo-step`, donc le pion touche le sol
+ * exactement en arrivant sur sa case : il saute au lieu de ramper.
  */
-@keyframes ludo-tumble {
-  0% { transform: rotate(0deg) scale(1); }
-  30% { transform: rotate(-18deg) scale(1.12); }
-  60% { transform: rotate(14deg) scale(1.08); }
-  100% { transform: rotate(0deg) scale(1); }
+@keyframes ludo-hop {
+  0% { transform: translateY(0) scale(1, 1); }
+  12% { transform: translateY(6%) scale(1.22, 0.78); }
+  42% { transform: translateY(-72%) scale(0.88, 1.14); }
+  62% { transform: translateY(-72%) scale(0.9, 1.12); }
+  86% { transform: translateY(2%) scale(1.24, 0.76); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* L'ombre reste au sol et se retracte : c'est elle qui donne la hauteur. */
+@keyframes ludo-hop-shadow {
+  0%, 100% { transform: scale(1); opacity: 0.45; }
+  52% { transform: scale(0.34); opacity: 0.08; }
 }
 
 @keyframes ludo-beacon {
-  0%, 100% { opacity: 0.35; transform: scale(1); }
-  50% { opacity: 0.9; transform: scale(1.22); }
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.2); }
 }
 
 @keyframes ludo-rise {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.ludo-tumble {
-  animation: ludo-tumble 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+/* Respiration de la case du joueur dont c'est le tour. */
+@keyframes ludo-turn-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* Reflet qui balaie la case active, puis marque une pause. */
+@keyframes ludo-sweep {
+  0% { transform: translateX(-160%) skewX(-14deg); }
+  55%, 100% { transform: translateX(520%) skewX(-14deg); }
+}
+
+/* Chevron qui pousse vers le de : « c'est a vous de le lancer ». */
+@keyframes ludo-nudge {
+  0%, 100% { transform: translateX(0); opacity: 0.55; }
+  50% { transform: translateX(38%); opacity: 1; }
+}
+
+/* Onde qui s'echappe du de tant qu'il attend un clic. */
+@keyframes ludo-ping {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+/* Accueil d'un pion sur sa place d'arrivee. */
+@keyframes ludo-land {
+  0% { transform: scale(1.9); opacity: 0.4; }
+  60% { transform: scale(0.88); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.ludo-hop {
+  animation: ludo-hop var(--ludo-leap, 160ms) cubic-bezier(0.3, 0, 0.4, 1);
+  transform-origin: 50% 86%;
+}
+
+.ludo-hop-shadow {
+  animation: ludo-hop-shadow var(--ludo-leap, 160ms) ease-in-out;
+}
+
+.ludo-turn-glow {
+  animation: ludo-turn-glow 1.7s ease-in-out infinite;
+}
+
+.ludo-sweep {
+  animation: ludo-sweep 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ludo-nudge {
+  animation: ludo-nudge 0.9s ease-in-out infinite;
+}
+
+.ludo-ping {
+  animation: ludo-ping 1.5s cubic-bezier(0.2, 0, 0.4, 1) infinite;
 }
 
 .ludo-beacon {
-  animation: ludo-beacon 1.3s ease-in-out infinite;
+  animation: ludo-beacon 1.4s ease-in-out infinite;
 }
 
 .ludo-rise {
-  animation: ludo-rise 0.35s ease-out both;
+  animation: ludo-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.ludo-land {
+  animation: ludo-land 0.42s cubic-bezier(0.22, 1.3, 0.4, 1) both;
+}
+
+/*
+ * Le franchissement d'une case, cale sur la duree du bond et non sur
+ * l'intervalle : le pion arrive, se pose, marque un temps, puis repart.
+ * C'est cette pause qui fait lire le mouvement comme une suite de sauts.
+ */
+.ludo-pawn {
+  transition:
+    left var(--ludo-leap, 160ms) cubic-bezier(0.32, 0, 0.36, 1),
+    top var(--ludo-leap, 160ms) cubic-bezier(0.32, 0, 0.36, 1);
+}
+
+/*
+ * Reduction des mouvements : exigence d'accessibilite, pas une option.
+ * Le jeu reste entierement jouable, les pions changent de case sans transition.
+ */
 @media (prefers-reduced-motion: reduce) {
-  .ludo-tumble,
+  .ludo-hop,
+  .ludo-hop-shadow,
   .ludo-beacon,
-  .ludo-rise {
+  .ludo-rise,
+  .ludo-land,
+  .ludo-turn-glow,
+  .ludo-sweep,
+  .ludo-nudge,
+  .ludo-ping {
     animation: none;
   }
 
   .ludo-pawn {
     transition: none !important;
   }
-}
-
-/* Le deplacement d'un pion est un simple glissement de sa position absolue. */
-.ludo-pawn {
-  transition:
-    left var(--ludo-step, 160ms) linear,
-    top var(--ludo-step, 160ms) linear;
 }
 
 body {

@@ -36,7 +36,8 @@ export function cellOf(pawn: Pawn): Cell {
   }
 
   if (pawn.state === "home" || pawn.progress >= MAX_PROGRESS) {
-    return HOME_SLOT[pawn.color];
+    // Une place distincte par pion : les quatre restent lisibles au centre.
+    return HOME_SLOT[pawn.color][pawn.slot] ?? { row: 7, col: 7 };
   }
 
   const index = trackIndexOf(pawn.color, pawn.progress);
@@ -45,7 +46,7 @@ export function cellOf(pawn: Pawn): Cell {
   }
 
   const laneStep = pawn.progress - HOME_ENTRY - 1;
-  return HOME_LANE[pawn.color][laneStep] ?? HOME_SLOT[pawn.color];
+  return HOME_LANE[pawn.color][laneStep] ?? HOME_SLOT[pawn.color][pawn.slot] ?? { row: 7, col: 7 };
 }
 
 /**

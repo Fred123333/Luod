@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Board } from "@/components/Board";
+import { Dice } from "@/components/Dice";
 import { GameScreen } from "@/components/GameScreen";
 import { SetupScreen } from "@/components/SetupScreen";
 import { BOARD_SIZE, MAX_PROGRESS } from "@/game/constants";
@@ -42,7 +43,8 @@ describe("plateau", () => {
 
     const surface = container.querySelector("svg");
     expect(surface?.getAttribute("viewBox")).toBe(`0 0 ${BOARD_SIZE} ${BOARD_SIZE}`);
-    // 52 cases de circuit + 20 de couloir, chacune tracee a 1 pixel constant.
+    // 52 cases de circuit + 20 de couloir + 4 panneaux de garage
+    // + le contour du centre, tous traces a 1 pixel constant.
     expect(surface?.querySelectorAll("rect[vector-effect='non-scaling-stroke']")).toHaveLength(
       52 + 20 + 4 + 1,
     );
@@ -93,6 +95,24 @@ describe("plateau", () => {
     }
   });
 
+  it("gare les quatre pions arrives sur des places distinctes", () => {
+    let pawns = createPawns(["red"]);
+    for (const slot of [0, 1, 2, 3]) {
+      const id = `red-${slot}`;
+      pawns = { ...pawns, [id]: { ...pawns[id]!, state: "home", progress: MAX_PROGRESS } };
+    }
+
+    render(<Board pawns={pawns} legalMoves={[]} selectable={false} onSelect={noop} />);
+
+    const spots = screen.getAllByRole("button", { hidden: true }).map((b) => {
+      const { left, top } = (b as HTMLElement).style;
+      return `${left}|${top}`;
+    });
+
+    // Aucun pion ne doit se cacher derriere un autre au centre.
+    expect(new Set(spots).size).toBe(4);
+  });
+
   it("transmet le pion choisi", async () => {
     const onSelect = vi.fn();
     render(
@@ -106,6 +126,29 @@ describe("plateau", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Deplacer Rouge, pion 3/ }));
     expect(onSelect).toHaveBeenCalledWith("red-2");
+  });
+});
+
+describe("de", () => {
+  it("affiche le bon nombre de points pour chaque face", () => {
+    for (const [value, expected] of [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]] as const) {
+      const { container, unmount } = render(
+        <Dice value={value} rolling={false} canRoll={false} onRoll={noop} />,
+      );
+      expect(container.querySelectorAll("[data-pip]")).toHaveLength(expected);
+      unmount();
+    }
+  });
+
+  it("change de libelle selon l'etat du lancer", () => {
+    const { rerender } = render(<Dice value={null} rolling={false} canRoll onRoll={noop} />);
+    expect(screen.getByRole("button", { name: "Lancer le de" })).toBeTruthy();
+
+    rerender(<Dice value={null} rolling canRoll={false} onRoll={noop} />);
+    expect(screen.getByRole("button", { name: "Le de roule" })).toBeTruthy();
+
+    rerender(<Dice value={4} rolling={false} canRoll={false} onRoll={noop} />);
+    expect(screen.getByRole("button", { name: "De : 4" })).toBeTruthy();
   });
 });
 

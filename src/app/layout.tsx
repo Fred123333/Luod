@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
+import { TableBackground } from "@/components/TableBackground";
+
 import "./tailwind.css";
 
 export const metadata: Metadata = {
@@ -8,13 +10,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0d1117",
+  themeColor: "#21120a",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body className="bg-table-900 font-sans text-ink antialiased">
+      <body className="bg-table-950 font-sans text-ink antialiased">
+        <TableBackground />
+
         {/*
           `h-dvh` fixe une hauteur definie au conteneur : c'est elle qui permet
           au plateau, plus bas, de se dimensionner par la hauteur disponible.

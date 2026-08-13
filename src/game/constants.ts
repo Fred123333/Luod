@@ -111,14 +111,27 @@ export const YARD_ORIGIN: Record<PlayerColor, Cell> = {
 };
 
 /**
- * Position de repos au centre, une par couleur, pour que les pions arrives
- * ne se superposent pas dans le triangle final.
+ * Les quatre places de stationnement d'une couleur, a l'interieur de son
+ * triangle du centre. Une place par pion : arrives au bout du circuit, les
+ * quatre restent dans le triangle sans jamais se recouvrir.
  */
-export const HOME_SLOT: Record<PlayerColor, Cell> = {
-  red: { row: 7, col: 6.55 },
-  green: { row: 6.55, col: 7 },
-  yellow: { row: 7, col: 7.45 },
-  blue: { row: 7.45, col: 7 },
+export const HOME_SLOT: Record<PlayerColor, readonly Cell[]> = {
+  red: [
+    { row: 6.81, col: 5.83 }, { row: 6.81, col: 6.21 },
+    { row: 7.19, col: 5.83 }, { row: 7.19, col: 6.21 },
+  ],
+  green: [
+    { row: 5.83, col: 6.81 }, { row: 5.83, col: 7.19 },
+    { row: 6.21, col: 6.81 }, { row: 6.21, col: 7.19 },
+  ],
+  yellow: [
+    { row: 6.81, col: 7.79 }, { row: 6.81, col: 8.17 },
+    { row: 7.19, col: 7.79 }, { row: 7.19, col: 8.17 },
+  ],
+  blue: [
+    { row: 7.79, col: 6.81 }, { row: 7.79, col: 7.19 },
+    { row: 8.17, col: 6.81 }, { row: 8.17, col: 7.19 },
+  ],
 };
 
 /** Libelles francais des couleurs, utilises dans l'interface et le journal. */
@@ -129,5 +142,21 @@ export const COLOR_LABEL: Record<PlayerColor, string> = {
   blue: "Bleu",
 };
 
-/** Duree en millisecondes d'un saut de case, partagee par le moteur et le CSS. */
-export const STEP_DURATION_MS = 320;
+/**
+ * Duree d'un saut de case, en millisecondes.
+ *
+ * Elle cadence le moteur ET alimente la variable CSS `--ludo-step`, qui pilote
+ * le glissement et le bond du pion. Un seul nombre a changer pour regler la
+ * vitesse : les deux restent forcement synchronises.
+ */
+export const STEP_DURATION_MS = 260;
+
+/**
+ * Duree du bond lui-meme, volontairement PLUS COURTE que l'intervalle.
+ *
+ * C'est ce qui distingue un saut d'un glissement : le pion franchit sa case en
+ * 62 % du temps disponible, puis se pose et attend. Les 38 % restants sont un
+ * temps d'arret visible. Si le bond durait tout l'intervalle, le mouvement
+ * serait continu — et le pion ramperait.
+ */
+export const HOP_DURATION_MS = Math.round(STEP_DURATION_MS * 0.62);

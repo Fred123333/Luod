@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { cellOf, roleOf, trackIndexOf } from "../board";
-import { BOARD_SIZE, MAX_PROGRESS, START_OFFSET, TRACK, TRACK_LENGTH } from "../constants";
+import {
+  BOARD_SIZE,
+  HOME_SLOT,
+  MAX_PROGRESS,
+  START_OFFSET,
+  TRACK,
+  TRACK_LENGTH,
+} from "../constants";
 import { gameReducer, initialState } from "../reducer";
 import { createPawns, legalMoves, type PawnMap } from "../rules";
 import type { GameState, Pawn, Player, PlayerColor } from "../types";
@@ -78,7 +85,13 @@ describe("geometrie du plateau", () => {
 
     const pawn: Pawn = { id: "red-0", color: "red", slot: 0, state: "active", progress: 51 };
     expect(cellOf(pawn)).toEqual({ row: 7, col: 1 });
-    expect(cellOf({ ...pawn, progress: MAX_PROGRESS })).toEqual({ row: 7, col: 6.55 });
+    // Un pion arrive stationne sur SA place, distincte de celles de ses trois voisins.
+    expect(cellOf({ ...pawn, progress: MAX_PROGRESS })).toEqual(HOME_SLOT.red[0]);
+
+    const parked = [0, 1, 2, 3].map((slot) =>
+      cellOf({ ...pawn, slot, state: "home", progress: MAX_PROGRESS }),
+    );
+    expect(new Set(parked.map((c) => `${c.row}:${c.col}`)).size).toBe(4);
   });
 });
 

@@ -90,6 +90,14 @@ function BoardSurface() {
       className="absolute inset-0 h-full w-full"
       aria-hidden="true"
     >
+      <defs>
+        <linearGradient id="ludo-sheen" x1="0" y1="0" x2="0.35" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.5" />
+          <stop offset="55%" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="100%" stopColor="#6b5f45" stopOpacity="0.16" />
+        </linearGradient>
+      </defs>
+
       <rect width={BOARD_SIZE} height={BOARD_SIZE} className="fill-paper" />
 
       {PLAYER_ORDER.map((color) => {
@@ -171,6 +179,7 @@ function BoardSurface() {
         strokeWidth={1}
         vectorEffect="non-scaling-stroke"
       />
+
     </svg>
   );
 }
@@ -224,11 +233,17 @@ export function Board({ pawns, legalMoves, selectable, onSelect }: BoardProps) {
 
   return (
     <div
-      className="relative aspect-square h-full max-h-full w-auto max-w-full overflow-hidden rounded-board bg-paper shadow-[0_18px_44px_-16px_rgba(0,0,0,0.75)] ring-1 ring-black/25"
+      className="relative aspect-square h-full max-h-full w-auto max-w-full overflow-hidden rounded-board bg-paper shadow-[0_2px_0_rgba(255,255,255,0.06),0_28px_60px_-20px_rgba(0,0,0,0.95),0_0_0_1px_rgba(0,0,0,0.5)] ring-1 ring-white/10"
       role="group"
       aria-label="Plateau de jeu"
     >
       <BoardSurface />
+
+      {/* Voile lumineux : donne au carton son relief, sans gener les clics. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(150deg,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0)_42%,rgba(80,68,44,0.16)_100%)]"
+      />
 
       {placed.map(({ pawn, row, col }) => (
         <Pawn
